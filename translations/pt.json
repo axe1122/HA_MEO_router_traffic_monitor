@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Router MEO",
+        "description": "Introduz os dados de acesso ao router.",
+        "data": {
+          "host": "Endereço do router (ex.: 192.168.1.254)",
+          "username": "Utilizador",
+          "password": "Palavra-passe",
+          "scan_interval": "Intervalo de atualização (segundos)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Não foi possível ligar ao router. Verifica o endereço e a rede.",
+      "invalid_auth": "Utilizador ou palavra-passe inválidos.",
+      "unknown": "Ocorreu um erro inesperado."
+    },
+    "abort": {
+      "already_configured": "Este router já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções",
+        "data": {
+          "scan_interval": "Intervalo de atualização (segundos)"
+        }
+      }
+    }
+  }
+}
