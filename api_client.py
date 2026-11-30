@@ -1,5 +1,3 @@
-# custom_components/HA_MEO_router_traffic_monitor/api_client.py
-
 import base64
 import logging
 import re
@@ -224,15 +222,15 @@ class RouterApiClient:
         return curr_bytes + COUNTER_MODULO - prev_bytes  # volta do contador
 
     @staticmethod
-    def _node(is_wan: bool, rx_speed, tx_speed, rx_total: int, tx_total: int) -> Dict[str, Any]:
+    def _node(role: str, rx_speed, tx_speed, rx_total: int, tx_total: int) -> Dict[str, Any]:
         """
         Build a result node with download/upload from the router's RX/TX.
 
-        WAN:      download = RX, upload = TX
-        LAN/WiFi: download = TX, upload = RX  (o TX do router é o que os clientes descarregam)
+        - 'wan' / 'ethernet': download = RX, upload = TX
+        - 'wifi' / 'global_clients': download = TX, upload = RX
         Speeds are in MB/s (None when not yet available), totals in bytes.
         """
-        if is_wan:
+        if role in ("wan", "ethernet"):
             dl_speed, ul_speed, dl_total, ul_total = rx_speed, tx_speed, rx_total, tx_total
         else:
             dl_speed, ul_speed, dl_total, ul_total = tx_speed, rx_speed, tx_total, rx_total
@@ -284,7 +282,7 @@ class RouterApiClient:
                     cat_speed[category]["rx"] += rx_speed
                     cat_speed[category]["tx"] += tx_speed
 
-            node = self._node(category == "wan", rx_speed, tx_speed, acc["rx"], acc["tx"])
+            node = self._node(category, rx_speed, tx_speed, acc["rx"], acc["tx"])
             node["raw"] = data
             interfaces[name] = node
 
@@ -297,12 +295,12 @@ class RouterApiClient:
         totals: Dict[str, Any] = {}
         for cat in ("ethernet", "wifi"):
             rx_s, tx_s = speeds(cat)
-            totals[cat] = self._node(False, rx_s, tx_s, self._acc_cat[cat]["rx"], self._acc_cat[cat]["tx"])
+            totals[cat] = self._node(cat, rx_s, tx_s, self._acc_cat[cat]["rx"], self._acc_cat[cat]["tx"])
 
         if WAN_INTERFACES:
             # Global = tráfego real da internet (WAN)
             rx_s, tx_s = speeds("wan")
-            totals["global"] = self._node(True, rx_s, tx_s, self._acc_cat["wan"]["rx"], self._acc_cat["wan"]["tx"])
+            totals["global"] = self._node("wan", rx_s, tx_s, self._acc_cat["wan"]["rx"], self._acc_cat["wan"]["tx"])
         else:
             # Sem WAN definida: Global = Ethernet + Wi-Fi (perspetiva dos clientes)
             eth_rx, eth_tx = speeds("ethernet")
@@ -310,7 +308,7 @@ class RouterApiClient:
             rx_s = None if eth_rx is None else eth_rx + wifi_rx
             tx_s = None if eth_tx is None else eth_tx + wifi_tx
             totals["global"] = self._node(
-                False,
+                "global_clients",
                 rx_s,
                 tx_s,
                 self._acc_cat["ethernet"]["rx"] + self._acc_cat["wifi"]["rx"],
