@@ -226,11 +226,11 @@ class RouterApiClient:
         """
         Build a result node with download/upload from the router's RX/TX.
 
-        - 'wan' / 'ethernet': download = RX, upload = TX
-        - 'wifi' / 'global_clients': download = TX, upload = RX
+        - 'wan': download = RX, upload = TX
+        - 'ethernet' / 'wifi' / 'global_clients': download = TX, upload = RX
         Speeds are in MB/s (None when not yet available), totals in bytes.
         """
-        if role in ("wan", "ethernet"):
+        if role == "wan":
             dl_speed, ul_speed, dl_total, ul_total = rx_speed, tx_speed, rx_total, tx_total
         else:
             dl_speed, ul_speed, dl_total, ul_total = tx_speed, rx_speed, tx_total, rx_total
